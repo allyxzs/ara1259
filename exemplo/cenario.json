@@ -1,0 +1,10 @@
+{
+  "initial": 20000,
+  "inflow": 18000,
+  "outflow": 15500,
+  "inflow_growth": 2.0,
+  "outflow_growth": 1.0,
+  "months": 12,
+  "shock_month": 6,
+  "shock": -8000
+}
