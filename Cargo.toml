@@ -1,0 +1,8 @@
+[package]
+name = "ara1259"
+version = "1.0.0"
+edition = "2021"
+license = "MIT"
+description = "ARA 1259 Cash Flow Simulator — local/private, trilingual EN/PT/ES, stdlib only"
+
+[dependencies]
