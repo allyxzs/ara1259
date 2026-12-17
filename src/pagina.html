@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cash Flow Simulator</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(1000px 500px at 85% -10%,#ff8a1e33,transparent),#0b0e14;color:#eef2f7}
+.wrap{max-width:1120px;margin:0 auto;padding:28px 18px 48px}
+header{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;justify-content:space-between}
+h1{font-size:clamp(28px,5vw,46px);margin:4px 0;line-height:1.05}.sub{color:#aab6c6;max-width:640px;line-height:1.5}
+.badge{display:inline-block;padding:5px 12px;border-radius:999px;border:1px solid #ff8a1e;color:#ff8a1e;font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+.langs{display:flex;gap:6px;flex-wrap:wrap}.langs button,.pill{background:#ffffff14;color:#eef2f7;border:1px solid #ffffff2a;border-radius:999px;padding:8px 14px;cursor:pointer;font:inherit}
+.langs button.on,.pill.on{background:#ff8a1e;color:#10131a;border-color:#ff8a1e;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:22px}
+.card{background:linear-gradient(160deg,#ffffff14,#ffffff07);border:1px solid #ffffff1f;border-radius:22px;padding:20px;backdrop-filter:blur(10px);box-shadow:0 18px 40px #0008}
+.hero{grid-column:span 2}@media(max-width:640px){.hero{grid-column:span 1}}
+.big{font-size:clamp(34px,6vw,56px);font-weight:800;color:#ff8a1e;line-height:1}
+label{display:block;color:#aab6c6;font-size:13px;margin:14px 0 6px}input[type=range]{width:100%;accent-color:#ff8a1e}
+textarea{width:100%;min-height:150px;background:#0d1119;color:#dbe7f5;border:1px solid #ffffff2a;border-radius:14px;padding:12px;font-family:ui-monospace,monospace;font-size:12px}
+.run{margin-top:16px;background:#ff8a1e;color:#10131a;border:0;border-radius:999px;padding:12px 22px;font-weight:800;cursor:pointer;font:inherit}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:16px}
+.metric{background:#ffffff0d;border:1px solid #ffffff1a;border-radius:16px;padding:14px}.metric b{display:block;font-size:24px;color:#ff8a1e}.metric span{color:#aab6c6;font-size:12px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 14px;border:1px solid #ffffff1a;border-radius:14px;margin-top:10px;background:#ffffff08}
+.bar{height:10px;border-radius:99px;background:#ffffff18;overflow:hidden;flex:1 1 140px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#ff8a1e,#ffc46b)}
+.seal{width:74px;height:74px;border-radius:50%;border:3px double #ff8a1e;display:grid;place-items:center;color:#ff8a1e;font-weight:800;transform:rotate(-8deg);flex:0 0 auto;text-align:center;font-size:12px;padding:6px}
+.drawer{border-left:8px solid #ff8a1e}.note{color:#8fa0b5;font-size:13px;line-height:1.5;margin-top:18px}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.val{font-variant-numeric:tabular-nums;font-weight:700}
+</style></head><body><div class="wrap">
+<header><div><span class="badge">ARA 1259 · 12xx</span><h1 data-i18n="title"></h1><p class="sub" data-i18n="subtitle"></p></div>
+<nav class="langs" aria-label="Language">
+<button data-lang="en">EN</button><button data-lang="pt">PT</button><button data-lang="es">ES</button></nav></header>
+<div class="grid">
+<section class="card hero "><div class="big" id="headline">—</div><p class="sub" data-i18n="headline_label"></p><div id="sliders">
+<label><span data-i18n="initial"></span>: <b id="v-initial"></b></label><input type="range" id="initial" min="0" max="60000" step="500" value="20000">
+<label><span data-i18n="inflow"></span>: <b id="v-inflow"></b></label><input type="range" id="inflow" min="0" max="40000" step="250" value="18000">
+<label><span data-i18n="outflow"></span>: <b id="v-outflow"></b></label><input type="range" id="outflow" min="0" max="40000" step="250" value="15500">
+<label><span data-i18n="growth"></span>: <b id="v-growth"></b></label><input type="range" id="growth" min="-5" max="10" step="0.5" value="2">
+<label><span data-i18n="shock"></span>: <b id="v-shock"></b></label><input type="range" id="shock" min="-20000" max="0" step="500" value="-8000">
+</div>
+<button class="run" id="run" data-i18n="run"></button>
+<div class="metrics" id="metrics"></div></section>
+<section class="card"><h2 data-i18n="items_title"></h2><div id="items"></div></section>
+</div>
+<p class="note" data-i18n="privacy"></p><p class="note" data-i18n="limits"></p>
+</div>
+<script id="i18n-data" type="application/json">{"en":{"title":"Cash Flow Simulator","subtitle":"Drag the orange scenario sliders: inflows, outflows, growth and a mid-year shock. Base, optimistic and pessimistic paths update live, on your machine only.","headline_label":"closing balance (base scenario)","run":"Simulate scenario","items_title":"Monthly balance path","privacy":"Runs only on 127.0.0.1, standard library only, no external network, no CDN, no telemetry. Your numbers never leave this machine.","limits":"Simulation and organisation aid only: it does not replace an accountant, lawyer or financial adviser, and fictional demo data proves nothing about a real business. Check figures against source documents before deciding.","empty":"No months to show.","initial":"Opening balance","inflow":"Monthly inflow","outflow":"Monthly outflow","growth":"Inflow growth %/month","shock":"Shock in month 6","m_closing":"closing balance","m_minimum":"minimum balance","m_negative_months":"negative months","m_total_in":"total inflow","m_total_out":"total outflow","m_runway":"runway (months)","b_positive":"positive month · net","b_negative":"negative month · net","b_all":"month · net"},"pt":{"title":"Simulador de Fluxo de Caixa","subtitle":"Arraste os sliders laranja de cenários: entradas, saídas, crescimento e um choque no meio do ano. Caminhos base, otimista e pessimista ao vivo, só na sua máquina.","headline_label":"saldo final (cenário base)","run":"Simular cenário","items_title":"Trajetória mensal do saldo","privacy":"Roda só em 127.0.0.1, só biblioteca padrão, sem rede externa, sem CDN, sem telemetria. Seus números nunca saem desta máquina.","limits":"Apoio de simulação e organização apenas: não substitui contador, advogado ou consultor financeiro, e os dados fictícios da demo nada provam sobre um negócio real. Confira os números nos documentos-fonte antes de decidir.","empty":"Nenhum mês para mostrar.","initial":"Saldo inicial","inflow":"Entrada mensal","outflow":"Saída mensal","growth":"Crescimento da entrada %/mês","shock":"Choque no mês 6","m_closing":"saldo final","m_minimum":"saldo mínimo","m_negative_months":"meses negativos","m_total_in":"entradas totais","m_total_out":"saídas totais","m_runway":"fôlego (meses)","b_positive":"mês positivo · líquido","b_negative":"mês negativo · líquido","b_all":"mês · líquido"},"es":{"title":"Simulador de Flujo de Caja","subtitle":"Arrastra los controles naranjas de escenarios: entradas, salidas, crecimiento y un choque a mitad de año. Rutas base, optimista y pesimista en vivo, solo en tu máquina.","headline_label":"saldo final (escenario base)","run":"Simular escenario","items_title":"Trayectoria mensual del saldo","privacy":"Funciona solo en 127.0.0.1, solo biblioteca estándar, sin red externa, sin CDN, sin telemetría. Tus números nunca salen de esta máquina.","limits":"Solo apoyo de simulación y organización: no sustituye a un contador, abogado o asesor financiero, y los datos ficticios de la demo no prueban nada sobre un negocio real. Verifica las cifras en los documentos fuente antes de decidir.","empty":"Ningún mes para mostrar.","initial":"Saldo inicial","inflow":"Entrada mensual","outflow":"Salida mensual","growth":"Crecimiento de la entrada %/mes","shock":"Choque en el mes 6","m_closing":"saldo final","m_minimum":"saldo mínimo","m_negative_months":"meses negativos","m_total_in":"entradas totales","m_total_out":"salidas totales","m_runway":"margen (meses)","b_positive":"mes positivo · neto","b_negative":"mes negativo · neto","b_all":"mes · neto"}}</script>
+<script>
+const I18N=JSON.parse(document.getElementById("i18n-data").textContent);
+let lang=localStorage.getItem("ara1259-lang") || "en";
+if(!I18N[lang]) lang="en";
+let last=null, filter="all";
+const $=s=>document.querySelector(s);
+function t(k){return (I18N[lang]&&I18N[lang][k])||I18N.en[k]||k}
+function fmt(v){return typeof v==="number"?v.toLocaleString(lang==="pt"?"pt-BR":lang==="es"?"es-ES":"en-US",{maximumFractionDigits:2}):v}
+function applyLang(){
+ document.documentElement.lang=lang==="pt"?"pt-BR":lang;
+ document.querySelectorAll("[data-i18n]").forEach(e=>e.textContent=t(e.dataset.i18n));
+ document.querySelectorAll("[data-lang]").forEach(b=>b.classList.toggle("on",b.dataset.lang===lang));
+ document.title=t("title"); render();
+}
+document.querySelectorAll("[data-lang]").forEach(b=>b.onclick=()=>{lang=b.dataset.lang;localStorage.setItem("ara1259-lang",lang);applyLang()});
+function render(){
+ if(!last) return;
+ $("#headline").textContent=fmt(last.headline);
+ $("#metrics").innerHTML=Object.entries(last.summary||{}).map(([k,v])=>
+  `<div class="metric"><b>${fmt(v)}</b><span>${t("m_"+k)}</span></div>`).join("");
+ const items=(last.items||[]).filter(i=>filter==="all"||i.bucket===filter);
+ const max=Math.max(1,...items.map(i=>Math.abs(i.value||0)));
+ $("#items").innerHTML=items.map(i=>`<div class="row"><div><b>${i.name}</b><div class="sub">${t("b_"+(i.bucket||"all"))} · ${fmt(i.detail)}</div></div>
+  <div class="bar"><i style="width:${Math.min(100,Math.abs(i.value||0)/max*100)}%"></i></div><span class="val">${fmt(i.value)}</span></div>`).join("")
+  ||`<p class="sub">${t("empty")}</p>`;
+}
+async function post(body){
+ const r=await fetch("/api/simulate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+ last=await r.json(); render();
+}
+async function demo(){const r=await fetch("/api/demo");last=await r.json();render()}
+const ids=["initial","inflow","outflow","growth","shock"];
+function body(){const g=id=>+document.getElementById(id).value;
+ return {initial:g("initial"),inflow:g("inflow"),outflow:g("outflow"),inflow_growth:g("growth"),outflow_growth:1,months:12,shock_month:6,shock:g("shock")}}
+function sync(){ids.forEach(id=>document.getElementById("v-"+id).textContent=fmt(+document.getElementById(id).value))}
+ids.forEach(id=>document.getElementById(id).addEventListener("input",()=>{sync();post(body())}));
+document.getElementById("run").onclick=()=>post(body()); sync();
+applyLang(); demo();
+</script></body></html>
